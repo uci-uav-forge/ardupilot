@@ -319,7 +319,12 @@ if [[ $SKIP_AP_GRAPHIC_ENV -ne 1 ]]; then
       SITL_PKGS+=" fonts-freefont-ttf libfreetype6-dev libpng16-16 libportmidi-dev libsdl-image1.2-dev libsdl-mixer1.2-dev libsdl-ttf2.0-dev libsdl1.2-dev"  # for pygame
   elif [ ${RELEASE_CODENAME} == 'mantic' ] ||
        [ ${RELEASE_CODENAME} == 'noble' ]; then
-      PYTHON_PKGS+=" wxpython opencv-python"
+      if [ "${RELEASE_CODENAME}" == 'mantic' ]; then
+          PYTHON_PKGS+=" wxpython opencv-python"
+      else
+          # On Noble, the system-site-packages venv can use Ubuntu's wxPython.
+          PYTHON_PKGS+=" opencv-python"
+      fi
       SITL_PKGS+=" python3-wxgtk4.0"
       SITL_PKGS+=" fonts-freefont-ttf libfreetype6-dev libpng16-16 libportmidi-dev libsdl-image1.2-dev libsdl-mixer1.2-dev libsdl-ttf2.0-dev libsdl1.2-dev"  # for pygame
   elif [ ${RELEASE_CODENAME} == 'bullseye' ] ||
@@ -398,8 +403,11 @@ fi
 SETUPTOOLS="setuptools"
 if [ ${RELEASE_CODENAME} == 'focal' ]; then
     SETUPTOOLS=setuptools==70.3.0
+elif [ "${RELEASE_CODENAME}" == 'noble' ]; then
+    # Preserve pkg_resources for the pinned simulator toolchain on Noble.
+    SETUPTOOLS="setuptools<81"
 fi
-$PIP install $PIP_USER_ARGUMENT -U pip packaging $SETUPTOOLS wheel
+$PIP install $PIP_USER_ARGUMENT -U pip packaging "$SETUPTOOLS" wheel
 
 if [ "$GITHUB_ACTIONS" == "true" ]; then
     PIP_USER_ARGUMENT+=" --progress-bar off"
